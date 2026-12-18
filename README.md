@@ -20,7 +20,7 @@ ShortURL 插件仓库，提供遵循 ShortURL 插件 ABI 的受控 WASM 插件�
 ## 插件契约
 
 - 插件包为 ZIP，根目录必须包含 `manifest.json` 与 `manifest.json` 指定的 `.wasm` 入口。
-- 插件运行时为 WASM（Extism），通过宿主导出 `target_resolve` 与 `test_connection`。
+- 插件运行时为 WASM（Extism），按 Manifest 声明的扩展导出 `target_resolve`、`page_render`、`request_guard`、`challenge_verify`、`http_handle`、`browse_list` 与 `test_connection`。
 - 同步目标解析只允许返回 `http` / `https` 目标地址；网络、密钥和请求上下文均需在 Manifest 中声明并由管理员启用确认。
 - 插件密码等密钥字段由宿主加密保存，插件源码和发布包不得包含真实密钥。
 

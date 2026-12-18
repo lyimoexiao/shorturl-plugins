@@ -1,0 +1,84 @@
+{
+  "manifest_version": 1,
+  "id": "official.multidomain",
+  "name": "多域名短链",
+  "version": "0.1.0",
+  "api_version": "1",
+  "description": "配置多个域名，不同域名可使用相同或不同的短码，并与公共短链插件兼容",
+  "runtime": "wasm",
+  "entrypoint": "plugin.wasm",
+  "extensions": ["http.handle", "domain.registry"],
+  "permissions": ["links.write"],
+  "admin_pages": [
+    {
+      "key": "overview",
+      "title": "多域名短链",
+      "route": "/",
+      "menu": true,
+      "description": "管理多个域名下的独立短链"
+    }
+  ],
+  "config_fields": [
+    {
+      "key": "domains",
+      "label": "域名列表",
+      "type": "list",
+      "required": true,
+      "min_items": 1,
+      "max_items": 32,
+      "item_key_field": "domain",
+      "description": "每个域名可拥有独立的短码空间；不同域名允许使用相同短码",
+      "item_fields": [
+        {
+          "key": "domain",
+          "label": "域名",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?$",
+          "placeholder": "go.example.com",
+          "description": "填写主机名，不要包含 http:// 或路径；可附带端口用于本地测试"
+        },
+        {
+          "key": "label",
+          "label": "备注名称",
+          "type": "string",
+          "placeholder": "例如 主站"
+        }
+      ]
+    },
+    {
+      "key": "allow_custom_code",
+      "label": "允许自定义短码",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "code_length",
+      "label": "自动生成短码长度",
+      "type": "integer",
+      "default": 7,
+      "min": 4,
+      "max": 32
+    },
+    {
+      "key": "page_title",
+      "label": "浏览器页标题",
+      "type": "string",
+      "default": "多域名短链"
+    },
+    {
+      "key": "page_description",
+      "label": "管理页说明",
+      "type": "string",
+      "rows": 2,
+      "default": "为已配置的域名创建与管理独立短链"
+    }
+  ],
+  "target_fields": [],
+  "limits": {
+    "timeout_ms": 5000,
+    "memory_mb": 32,
+    "max_http_response_bytes": 65536,
+    "max_var_bytes": 32768
+  }
+}

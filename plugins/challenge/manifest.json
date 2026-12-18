@@ -1,0 +1,109 @@
+{
+  "manifest_version": 1,
+  "id": "official.challenge",
+  "name": "验证挑战",
+  "version": "0.1.0",
+  "api_version": "1",
+  "description": "按短码、UA、Referer、国家地区条件触发 Cloudflare Turnstile 或 Google reCAPTCHA 人机验证",
+  "runtime": "wasm",
+  "entrypoint": "plugin.wasm",
+  "extensions": ["request.guard", "challenge.verify"],
+  "permissions": ["http.request", "secrets.read", "request.read"],
+  "allowed_hosts": ["https://challenges.cloudflare.com", "https://www.google.com"],
+  "secret_fields": ["secret_key"],
+  "config_fields": [
+    {
+      "key": "provider",
+      "label": "验证服务",
+      "type": "select",
+      "required": true,
+      "default": "turnstile",
+      "options": [
+        { "label": "Cloudflare Turnstile", "value": "turnstile" },
+        { "label": "Google reCAPTCHA v2", "value": "recaptcha" }
+      ]
+    },
+    {
+      "key": "site_key",
+      "label": "Site Key",
+      "type": "string",
+      "required": true,
+      "placeholder": "验证服务的公开站点密钥"
+    },
+    {
+      "key": "secret_key",
+      "label": "Secret Key",
+      "type": "string",
+      "secret": true,
+      "required": true,
+      "description": "用于服务端校验 token，使用 AES-256-GCM 加密保存且不会回显"
+    },
+    {
+      "key": "page_title",
+      "label": "验证页标题",
+      "type": "string",
+      "default": "安全验证"
+    },
+    {
+      "key": "page_message",
+      "label": "验证页说明",
+      "type": "string",
+      "default": "请完成下方验证后继续访问"
+    },
+    {
+      "key": "link_codes",
+      "label": "匹配短码",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "留空匹配所有短链；多个短码用逗号分隔"
+    },
+    {
+      "key": "ua_contains",
+      "label": "匹配 User-Agent 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "多个关键字用逗号分隔；留空不限制"
+    },
+    {
+      "key": "exclude_ua_contains",
+      "label": "排除 User-Agent 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "命中任一关键字时跳过验证，例如已知爬虫白名单"
+    },
+    {
+      "key": "referer_contains",
+      "label": "匹配 Referer 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "多个关键字用逗号分隔；留空不限制"
+    },
+    {
+      "key": "country_codes",
+      "label": "匹配国家地区代码",
+      "type": "string",
+      "default": "",
+      "placeholder": "如 CN,HK；留空不限制"
+    },
+    {
+      "key": "clearance_minutes",
+      "label": "验证通过有效期（分钟）",
+      "type": "integer",
+      "default": 30,
+      "min": 1,
+      "max": 1440,
+      "description": "同一浏览器通过验证后在该时长内无需重复验证；修改插件配置后自动失效"
+    }
+  ],
+  "target_fields": [],
+  "limits": {
+    "timeout_ms": 10000,
+    "memory_mb": 64,
+    "max_http_response_bytes": 262144,
+    "max_var_bytes": 65536
+  }
+}

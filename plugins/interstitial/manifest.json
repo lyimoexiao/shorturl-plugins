@@ -1,0 +1,94 @@
+{
+  "manifest_version": 1,
+  "id": "official.interstitial",
+  "name": "中间页",
+  "version": "0.1.0",
+  "api_version": "1",
+  "description": "按 UA、Referer、国家地区、短码条件展示跳转中间页，可配置倒计时自动跳转",
+  "runtime": "wasm",
+  "entrypoint": "plugin.wasm",
+  "extensions": ["request.guard"],
+  "permissions": ["request.read"],
+  "config_fields": [
+    {
+      "key": "link_codes",
+      "label": "匹配短码",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "留空匹配所有短链；多个短码用逗号分隔"
+    },
+    {
+      "key": "ua_contains",
+      "label": "匹配 User-Agent 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "多个关键字用逗号分隔；留空不限制"
+    },
+    {
+      "key": "exclude_ua_contains",
+      "label": "排除 User-Agent 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "命中任一关键字时跳过中间页"
+    },
+    {
+      "key": "referer_contains",
+      "label": "匹配 Referer 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "多个关键字用逗号分隔；留空不限制"
+    },
+    {
+      "key": "country_codes",
+      "label": "匹配国家地区代码",
+      "type": "string",
+      "default": "",
+      "placeholder": "如 CN,HK；留空不限制"
+    },
+    {
+      "key": "delay_seconds",
+      "label": "自动跳转倒计时（秒）",
+      "type": "integer",
+      "default": 5,
+      "min": 0,
+      "max": 60,
+      "description": "0 表示不自动跳转，仅展示继续访问按钮"
+    },
+    {
+      "key": "title",
+      "label": "页面标题",
+      "type": "string",
+      "default": "即将离开当前页面"
+    },
+    {
+      "key": "message",
+      "label": "提示文案",
+      "type": "string",
+      "rows": 3,
+      "default": "你即将访问外部链接，请确认目标地址后继续。"
+    },
+    {
+      "key": "button_text",
+      "label": "按钮文案",
+      "type": "string",
+      "default": "继续访问"
+    },
+    {
+      "key": "show_target_url",
+      "label": "显示完整目标地址",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "target_fields": [],
+  "limits": {
+    "timeout_ms": 3000,
+    "memory_mb": 32,
+    "max_http_response_bytes": 65536,
+    "max_var_bytes": 16384
+  }
+}

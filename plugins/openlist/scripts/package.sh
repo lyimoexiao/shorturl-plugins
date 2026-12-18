@@ -3,6 +3,7 @@ set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_ROOT="$(cd "$PLUGIN_DIR/../.." && pwd)"
+PLUGIN_ID="$(sed -n 's/.*"id": "\([^"]*\)".*/\1/p' "$PLUGIN_DIR/manifest.json" | head -n 1)"
 
 "$PLUGIN_DIR/scripts/build.sh"
 
@@ -13,7 +14,7 @@ if [[ -z "$VERSION" ]]; then
 fi
 
 DIST_DIR="$REPO_ROOT/dist"
-ARCHIVE="$DIST_DIR/official.openlist-${VERSION}.zip"
+ARCHIVE="$DIST_DIR/${PLUGIN_ID}-${VERSION}.zip"
 mkdir -p "$DIST_DIR"
 rm -f "$ARCHIVE" "$ARCHIVE.sha256"
 

@@ -1,0 +1,228 @@
+//go:build wasip1
+
+package main
+
+import (
+	"encoding/json"
+	"strings"
+
+	"github.com/extism/go-pdk"
+	"github.com/lyimoexiao/shorturl-plugins/plugins/public-links/internal/publiclinks"
+)
+
+//go:wasmimport extism:host/user shorturl_create_link
+func hostCreateLink(uint64) uint64
+
+type pageRenderRequest struct {
+	Page    string         `json:"page"`
+	Context map[string]any `json:"context"`
+}
+
+type pageRenderResponse struct {
+	OK      bool   `json:"ok"`
+	Handled bool   `json:"handled"`
+	HTML    string `json:"html,omitempty"`
+	Message string `json:"message,omitempty"`
+}
+
+type httpHandleRequest struct {
+	Method      string         `json:"method"`
+	Path        string         `json:"path"`
+	Query       string         `json:"query,omitempty"`
+	Body        string         `json:"body,omitempty"`
+	ContentType string         `json:"content_type,omitempty"`
+	Context     map[string]any `json:"context,omitempty"`
+}
+
+type httpHandleResponse struct {
+	OK          bool   `json:"ok"`
+	Status      int    `json:"status,omitempty"`
+	ContentType string `json:"content_type,omitempty"`
+	Body        string `json:"body,omitempty"`
+	ErrorCode   string `json:"error_code,omitempty"`
+	Message     string `json:"message,omitempty"`
+}
+
+type createLinkRequest struct {
+	Code           string `json:"code,omitempty"`
+	CodeLength     int    `json:"code_length,omitempty"`
+	DestinationURL string `json:"destination_url"`
+	Domain         string `json:"domain,omitempty"`
+}
+
+type createLinkResult struct {
+	OK        bool   `json:"ok"`
+	ID        uint   `json:"id,omitempty"`
+	Code      string `json:"code,omitempty"`
+	Domain    string `json:"domain,omitempty"`
+	ErrorCode string `json:"error_code,omitempty"`
+	Message   string `json:"message,omitempty"`
+}
+
+type createLinkBody struct {
+	DestinationURL string `json:"destination_url"`
+	Code           string `json:"code"`
+}
+
+type testResponse struct {
+	OK    bool       `json:"ok"`
+	Steps []testStep `json:"steps"`
+}
+
+type testStep struct {
+	Name       string `json:"name"`
+	OK         bool   `json:"ok"`
+	Message    string `json:"message,omitempty"`
+	DurationMS int64  `json:"duration_ms"`
+}
+
+func main() {}
+
+//go:wasmexport page_render
+func page_render() int32 {
+	var input pageRenderRequest
+	if err := pdk.InputJSON(&input); err != nil {
+		output(pageRenderResponse{OK: false, Message: "插件输入格式不正确"})
+		return 0
+	}
+	if input.Page != "home" {
+		output(pageRenderResponse{OK: true, Handled: false})
+		return 0
+	}
+	cfg := readConfig()
+	basePath := text(input.Context, "plugin_base_path")
+	if basePath == "" {
+		basePath = "/__shorturl/plugins/official.public-links"
+	}
+	output(pageRenderResponse{OK: true, Handled: true, HTML: publiclinks.BuildHomePage(cfg, basePath)})
+	return 0
+}
+
+//go:wasmexport http_handle
+func http_handle() int32 {
+	var input httpHandleRequest
+	if err := pdk.InputJSON(&input); err != nil {
+		output(httpHandleResponse{OK: false, ErrorCode: "invalid", Message: "插件输入格式不正确"})
+		return 0
+	}
+	path := strings.TrimRight(strings.TrimSpace(input.Path), "/")
+	if path == "" {
+		path = "/"
+	}
+	if path != "/api/links" {
+		output(jsonResponse(404, map[string]any{"ok": false, "error": "接口不存在"}))
+		return 0
+	}
+	if !strings.EqualFold(input.Method, "POST") {
+		output(jsonResponse(405, map[string]any{"ok": false, "error": "仅支持 POST 请求"}))
+		return 0
+	}
+	cfg := readConfig()
+	var body createLinkBody
+	if err := json.Unmarshal([]byte(input.Body), &body); err != nil {
+		output(jsonResponse(400, map[string]any{"ok": false, "error": "请求 JSON 格式不正确"}))
+		return 0
+	}
+	destination, err := publiclinks.ValidateDestination(body.DestinationURL)
+	if err != nil {
+		output(jsonResponse(400, map[string]any{"ok": false, "error": err.Error()}))
+		return 0
+	}
+	code, err := publiclinks.ValidateCode(body.Code)
+	if err != nil {
+		output(jsonResponse(400, map[string]any{"ok": false, "error": err.Error()}))
+		return 0
+	}
+	if code != "" && !cfg.AllowCustomCode {
+		output(jsonResponse(400, map[string]any{"ok": false, "error": "当前配置不允许自定义短码"}))
+		return 0
+	}
+	domain := ""
+	if cfg.ScopeToHost {
+		domain = text(input.Context, "host")
+	}
+	request := createLinkRequest{
+		Code:           code,
+		CodeLength:     cfg.CodeLength,
+		DestinationURL: destination,
+		Domain:         domain,
+	}
+	result := callHostCreateLink(request)
+	if !result.OK {
+		status := 400
+		switch result.ErrorCode {
+		case "conflict":
+			status = 409
+		case "forbidden":
+			status = 403
+		case "unavailable", "disabled", "not_configured":
+			status = 503
+		}
+		output(jsonResponse(status, map[string]any{"ok": false, "error": result.Message}))
+		return 0
+	}
+	baseURL := text(input.Context, "base_url")
+	requestHost := text(input.Context, "request_host")
+	shortURL := publiclinks.ComposeShortURL(baseURL, requestHost, result.Domain, result.Code)
+	output(jsonResponse(201, map[string]any{
+		"ok":        true,
+		"code":      result.Code,
+		"domain":    result.Domain,
+		"short_url": shortURL,
+	}))
+	return 0
+}
+
+//go:wasmexport test_connection
+func test_connection() int32 {
+	output(testResponse{OK: true, Steps: []testStep{{Name: "config", OK: true, Message: "公共短链插件可用"}}})
+	return 0
+}
+
+func readConfig() publiclinks.Config {
+	values := map[string]string{}
+	for _, key := range []string{"title", "description", "scope_to_host", "allow_custom_code", "code_length"} {
+		if value, ok := pdk.GetConfig(key); ok {
+			values[key] = value
+		}
+	}
+	return publiclinks.ParseConfig(values)
+}
+
+func callHostCreateLink(request createLinkRequest) createLinkResult {
+	payload, err := json.Marshal(request)
+	if err != nil {
+		return createLinkResult{ErrorCode: "invalid", Message: "创建短链请求编码失败"}
+	}
+	input := pdk.AllocateBytes(payload)
+	defer input.Free()
+	offset := hostCreateLink(input.Offset())
+	memory := pdk.FindMemory(offset)
+	var result createLinkResult
+	if err := json.Unmarshal(memory.ReadBytes(), &result); err != nil {
+		return createLinkResult{ErrorCode: "unavailable", Message: "创建短链响应解析失败"}
+	}
+	if result.Message == "" && result.ErrorCode != "" {
+		result.Message = "创建短链失败"
+	}
+	return result
+}
+
+func jsonResponse(status int, payload map[string]any) httpHandleResponse {
+	encoded, _ := json.Marshal(payload)
+	return httpHandleResponse{
+		OK:          true,
+		Status:      status,
+		ContentType: "application/json",
+		Body:        string(encoded),
+	}
+}
+
+func text(values map[string]any, key string) string {
+	value, _ := values[key].(string)
+	return value
+}
+
+func output(value any) {
+	_ = pdk.OutputJSON(value)
+}

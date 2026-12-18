@@ -1,0 +1,56 @@
+{
+  "manifest_version": 1,
+  "id": "official.public-links",
+  "name": "公共短链",
+  "version": "0.1.0",
+  "api_version": "1",
+  "description": "在默认页提供公共短链创建表单，并通过插件专属接口创建短链",
+  "runtime": "wasm",
+  "entrypoint": "plugin.wasm",
+  "extensions": ["page.render", "http.handle"],
+  "permissions": ["links.write"],
+  "config_fields": [
+    {
+      "key": "title",
+      "label": "页面标题",
+      "type": "string",
+      "default": "公共短链",
+      "required": true
+    },
+    {
+      "key": "description",
+      "label": "页面说明",
+      "type": "string",
+      "rows": 3,
+      "default": "输入目标地址，快速生成可分享的短链接"
+    },
+    {
+      "key": "scope_to_host",
+      "label": "按当前访问域名创建",
+      "type": "boolean",
+      "default": true,
+      "description": "开启后创建的短链绑定当前访问域名，可被多域名插件直接管理"
+    },
+    {
+      "key": "allow_custom_code",
+      "label": "允许自定义短码",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "code_length",
+      "label": "自动生成短码长度",
+      "type": "integer",
+      "default": 7,
+      "min": 4,
+      "max": 32
+    }
+  ],
+  "target_fields": [],
+  "limits": {
+    "timeout_ms": 5000,
+    "memory_mb": 32,
+    "max_http_response_bytes": 65536,
+    "max_var_bytes": 16384
+  }
+}

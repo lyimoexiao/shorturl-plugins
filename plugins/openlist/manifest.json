@@ -2,39 +2,66 @@
   "manifest_version": 1,
   "id": "official.openlist",
   "name": "OpenList",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": "1",
-  "description": "通过 OpenList HTTP API 将文件路径解析为下载直链",
+  "description": "通过多个 OpenList 实例将文件路径解析为下载直链，并支持目录浏览",
   "runtime": "wasm",
   "entrypoint": "plugin.wasm",
-  "extensions": ["target.resolve"],
+  "extensions": ["target.resolve", "resource.browse"],
   "permissions": ["http.request", "secrets.read", "kv.readwrite"],
-  "allowed_host_fields": ["base_url"],
+  "allowed_host_fields": ["instances.base_url"],
   "allow_private_network_field": "allow_private_networks",
-  "secret_fields": ["password"],
+  "secret_fields": [],
   "config_fields": [
     {
-      "key": "base_url",
-      "label": "OpenList 地址",
-      "type": "string",
-      "format": "uri",
+      "key": "instances",
+      "label": "OpenList 实例",
+      "type": "list",
       "required": true,
-      "placeholder": "https://openlist.example.com",
-      "description": "OpenList 站点地址，支持带部署路径前缀，例如 https://example.com/openlist"
-    },
-    {
-      "key": "username",
-      "label": "用户名",
-      "type": "string",
-      "required": true
-    },
-    {
-      "key": "password",
-      "label": "密码",
-      "type": "string",
-      "secret": true,
-      "required": true,
-      "description": "密码使用 AES-256-GCM 加密保存，保存后不会回显"
+      "min_items": 1,
+      "max_items": 8,
+      "item_key_field": "id",
+      "description": "可配置多个 OpenList 实例，每个实例分别保存登录凭据",
+      "item_fields": [
+        {
+          "key": "id",
+          "label": "实例标识",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "placeholder": "primary",
+          "description": "唯一标识，用于短链目标引用，例如 primary、backup"
+        },
+        {
+          "key": "name",
+          "label": "显示名称",
+          "type": "string",
+          "placeholder": "例如 主站"
+        },
+        {
+          "key": "base_url",
+          "label": "OpenList 地址",
+          "type": "string",
+          "format": "uri",
+          "required": true,
+          "placeholder": "https://openlist.example.com",
+          "description": "支持带部署路径前缀，例如 https://example.com/openlist"
+        },
+        {
+          "key": "username",
+          "label": "用户名",
+          "type": "string",
+          "required": true
+        },
+        {
+          "key": "password",
+          "label": "密码",
+          "type": "string",
+          "secret": true,
+          "required": true,
+          "description": "密码使用 AES-256-GCM 加密保存，保存后不会回显"
+        }
+      ]
     },
     {
       "key": "request_timeout_ms",
@@ -64,13 +91,21 @@
   ],
   "target_fields": [
     {
+      "key": "instance",
+      "label": "OpenList 实例",
+      "type": "string",
+      "default": "",
+      "placeholder": "留空使用第一个实例",
+      "description": "填写实例列表中配置的实例标识；留空使用第一个实例"
+    },
+    {
       "key": "path",
       "label": "OpenList 文件路径",
       "type": "string",
       "required": true,
       "pattern": "^/.*",
       "placeholder": "/downloads/demo.zip",
-      "description": "以 / 开头的文件路径，支持中文和空格；目录不能作为下载直链"
+      "description": "以 / 开头的文件路径，支持中文和空格；可通过 Explorer 浏览选择"
     }
   ],
   "limits": {

@@ -1,0 +1,103 @@
+{
+  "manifest_version": 1,
+  "id": "official.custom-pages",
+  "name": "自定义页面",
+  "version": "0.1.0",
+  "api_version": "1",
+  "description": "自定义默认页、403、404 与 503 错误页面，支持暗色模式与占位符",
+  "runtime": "wasm",
+  "entrypoint": "plugin.wasm",
+  "extensions": ["page.render"],
+  "permissions": [],
+  "config_fields": [
+    {
+      "key": "home_enabled",
+      "label": "自定义默认页",
+      "type": "boolean",
+      "default": false,
+      "description": "启用后接管根路径 /；如同时安装公共短链插件，请只启用其中一个默认页"
+    },
+    {
+      "key": "home_title",
+      "label": "默认页标题",
+      "type": "string",
+      "default": "",
+      "placeholder": "ShortURL"
+    },
+    {
+      "key": "home_html",
+      "label": "默认页 HTML",
+      "type": "string",
+      "rows": 6,
+      "default": "",
+      "description": "留空使用内置响应式模板；支持 {{status}}、{{title}}、{{code}}、{{path}}、{{message}} 占位符"
+    },
+    {
+      "key": "forbidden_enabled",
+      "label": "启用 403 页面",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "forbidden_title",
+      "label": "403 页面标题",
+      "type": "string",
+      "default": "访问受限"
+    },
+    {
+      "key": "forbidden_html",
+      "label": "403 页面 HTML",
+      "type": "string",
+      "rows": 5,
+      "default": "",
+      "description": "留空使用内置模板"
+    },
+    {
+      "key": "not_found_enabled",
+      "label": "启用 404 页面",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "not_found_title",
+      "label": "404 页面标题",
+      "type": "string",
+      "default": "页面不存在"
+    },
+    {
+      "key": "not_found_html",
+      "label": "404 页面 HTML",
+      "type": "string",
+      "rows": 5,
+      "default": "",
+      "description": "留空使用内置模板"
+    },
+    {
+      "key": "error_enabled",
+      "label": "启用 503 页面",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "error_title",
+      "label": "503 页面标题",
+      "type": "string",
+      "default": "服务暂时不可用"
+    },
+    {
+      "key": "error_html",
+      "label": "503 页面 HTML",
+      "type": "string",
+      "rows": 5,
+      "default": "",
+      "description": "留空使用内置模板"
+    }
+  ],
+  "target_fields": [],
+  "limits": {
+    "timeout_ms": 3000,
+    "memory_mb": 32,
+    "max_http_response_bytes": 65536,
+    "max_var_bytes": 16384
+  }
+}
