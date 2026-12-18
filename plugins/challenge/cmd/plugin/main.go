@@ -26,6 +26,19 @@ type guardResponse struct {
 	Message   string `json:"message,omitempty"`
 }
 
+type ruleRequest struct {
+	RuleConfig map[string]any `json:"rule_config"`
+	Context    map[string]any `json:"context"`
+}
+
+type ruleResponse struct {
+	Action    string `json:"action"`
+	Matched   bool   `json:"matched"`
+	HTML      string `json:"html,omitempty"`
+	ErrorCode string `json:"error_code,omitempty"`
+	Message   string `json:"message,omitempty"`
+}
+
 type challengeVerifyRequest struct {
 	Token   string         `json:"token"`
 	Context map[string]any `json:"context"`
@@ -94,6 +107,36 @@ func request_guard() int32 {
 		return 0
 	}
 	output(guardResponse{Action: "page", HTML: page})
+	return 0
+}
+
+//go:wasmexport rule_evaluate
+func rule_evaluate() int32 {
+	var input ruleRequest
+	if err := pdk.InputJSON(&input); err != nil {
+		output(ruleResponse{Action: "error", Matched: true, ErrorCode: "invalid", Message: "插件输入格式不正确"})
+		return 0
+	}
+	cfg := challenge.ApplyRuleConfig(readConfig(), ruleValues(input.RuleConfig))
+	ctx := requestContext(input.Context)
+	if !challenge.Match(cfg, ctx) {
+		output(ruleResponse{Action: "allow", Matched: false})
+		return 0
+	}
+	if cleared, _ := input.Context["clearance"].(bool); cleared {
+		output(ruleResponse{Action: "allow", Matched: true})
+		return 0
+	}
+	if cfg.SiteKey == "" || cfg.SecretKey == "" {
+		output(ruleResponse{Action: "error", Matched: true, ErrorCode: "not_configured", Message: "验证服务配置不完整"})
+		return 0
+	}
+	page, err := challenge.BuildChallengePage(cfg, ctx)
+	if err != nil {
+		output(ruleResponse{Action: "error", Matched: true, ErrorCode: "error", Message: err.Error()})
+		return 0
+	}
+	output(ruleResponse{Action: "page", Matched: true, HTML: page})
 	return 0
 }
 
@@ -186,6 +229,16 @@ func readConfig() challenge.Config {
 		}
 	}
 	return challenge.ParseConfig(values)
+}
+
+func ruleValues(values map[string]any) map[string]string {
+	result := map[string]string{}
+	for _, key := range []string{"ua_contains", "exclude_ua_contains", "referer_contains", "country_codes"} {
+		if value, ok := values[key].(string); ok {
+			result[key] = value
+		}
+	}
+	return result
 }
 
 func requestContext(values map[string]any) challenge.RequestContext {

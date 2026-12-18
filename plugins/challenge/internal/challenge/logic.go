@@ -78,6 +78,15 @@ func Match(cfg Config, ctx RequestContext) bool {
 	return true
 }
 
+func ApplyRuleConfig(base Config, values map[string]string) Config {
+	base.LinkCodes = nil
+	base.UAContains = splitList(values["ua_contains"])
+	base.ExcludeUAContains = splitList(values["exclude_ua_contains"])
+	base.RefererContains = splitList(values["referer_contains"])
+	base.CountryCodes = upperList(splitList(values["country_codes"]))
+	return base
+}
+
 func BuildChallengePage(cfg Config, ctx RequestContext) (string, error) {
 	if cfg.Provider != ProviderTurnstile && cfg.Provider != ProviderRecaptcha {
 		return "", fmt.Errorf("不支持的验证服务")

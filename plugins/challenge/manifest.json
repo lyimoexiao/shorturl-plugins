@@ -2,12 +2,12 @@
   "manifest_version": 1,
   "id": "official.challenge",
   "name": "验证挑战",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": "1",
-  "description": "按短码、UA、Referer、国家地区条件触发 Cloudflare Turnstile 或 Google reCAPTCHA 人机验证",
+  "description": "按短码、UA、Referer、国家地区条件触发 Cloudflare Turnstile 或 Google reCAPTCHA 人机验证，可作为全局请求守卫或短链访问规则使用",
   "runtime": "wasm",
   "entrypoint": "plugin.wasm",
-  "extensions": ["request.guard", "challenge.verify"],
+  "extensions": ["request.guard", "challenge.verify", "rule.evaluate"],
   "permissions": ["http.request", "secrets.read", "request.read"],
   "allowed_hosts": ["https://challenges.cloudflare.com", "https://www.google.com"],
   "secret_fields": ["secret_key"],
@@ -56,8 +56,55 @@
       "type": "string",
       "rows": 2,
       "default": "",
-      "placeholder": "留空匹配所有短链；多个短码用逗号分隔"
+      "placeholder": "留空匹配所有短链；多个短码用逗号分隔",
+      "description": "仅用于全局请求守卫；作为短链规则使用时由规则自身控制触发条件"
     },
+    {
+      "key": "ua_contains",
+      "label": "匹配 User-Agent 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "多个关键字用逗号分隔；留空不限制",
+      "description": "仅用于全局请求守卫；规则模式请在规则编辑器中配置"
+    },
+    {
+      "key": "exclude_ua_contains",
+      "label": "排除 User-Agent 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "命中任一关键字时跳过验证，例如已知爬虫白名单",
+      "description": "仅用于全局请求守卫；规则模式请在规则编辑器中配置"
+    },
+    {
+      "key": "referer_contains",
+      "label": "匹配 Referer 关键字",
+      "type": "string",
+      "rows": 2,
+      "default": "",
+      "placeholder": "多个关键字用逗号分隔；留空不限制",
+      "description": "仅用于全局请求守卫；规则模式请在规则编辑器中配置"
+    },
+    {
+      "key": "country_codes",
+      "label": "匹配国家地区代码",
+      "type": "string",
+      "default": "",
+      "placeholder": "如 CN,HK；留空不限制",
+      "description": "仅用于全局请求守卫；规则模式请在规则编辑器中配置"
+    },
+    {
+      "key": "clearance_minutes",
+      "label": "验证通过有效期（分钟）",
+      "type": "integer",
+      "default": 30,
+      "min": 1,
+      "max": 1440,
+      "description": "同一浏览器通过验证后在该时长内无需重复验证；修改插件配置后自动失效"
+    }
+  ],
+  "rule_fields": [
     {
       "key": "ua_contains",
       "label": "匹配 User-Agent 关键字",
@@ -88,15 +135,6 @@
       "type": "string",
       "default": "",
       "placeholder": "如 CN,HK；留空不限制"
-    },
-    {
-      "key": "clearance_minutes",
-      "label": "验证通过有效期（分钟）",
-      "type": "integer",
-      "default": 30,
-      "min": 1,
-      "max": 1440,
-      "description": "同一浏览器通过验证后在该时长内无需重复验证；修改插件配置后自动失效"
     }
   ],
   "target_fields": [],

@@ -34,6 +34,46 @@ func TestMatchConditions(t *testing.T) {
 	}
 }
 
+func TestApplyRuleConfigUsesRuleConditions(t *testing.T) {
+	base := ParseConfig(map[string]string{
+		"provider":            "recaptcha",
+		"site_key":            "site",
+		"secret_key":          "secret",
+		"page_title":          "Verify",
+		"link_codes":          "legacy",
+		"ua_contains":         "iPhone",
+		"exclude_ua_contains": "OldBot",
+		"referer_contains":    "legacy.example",
+		"country_codes":       "US",
+		"clearance_minutes":   "15",
+	})
+	cfg := ApplyRuleConfig(base, map[string]string{
+		"ua_contains":         "Android",
+		"exclude_ua_contains": "Googlebot",
+		"referer_contains":    "news.example",
+		"country_codes":       "cn,hk",
+	})
+	if cfg.Provider != "recaptcha" || cfg.SiteKey != "site" || cfg.SecretKey != "secret" || cfg.PageTitle != "Verify" || cfg.ClearanceMinutes != 15 {
+		t.Fatalf("expected shared plugin config to be preserved: %+v", cfg)
+	}
+	if len(cfg.LinkCodes) != 0 {
+		t.Fatalf("rule evaluation must not inherit global link codes: %#v", cfg.LinkCodes)
+	}
+	if !Match(cfg, RequestContext{LinkCode: "any", UserAgent: "Android", Referer: "https://news.example/a", CountryCode: "CN"}) {
+		t.Fatal("expected rule conditions to match")
+	}
+	if Match(cfg, RequestContext{LinkCode: "legacy", UserAgent: "iPhone", Referer: "https://legacy.example/a", CountryCode: "US"}) {
+		t.Fatal("global guard conditions must not leak into rule evaluation")
+	}
+	if Match(cfg, RequestContext{LinkCode: "any", UserAgent: "Googlebot Android", Referer: "https://news.example/a", CountryCode: "CN"}) {
+		t.Fatal("expected rule exclude UA condition to apply")
+	}
+	empty := ApplyRuleConfig(base, map[string]string{})
+	if len(empty.UAContains) != 0 || len(empty.ExcludeUAContains) != 0 || len(empty.RefererContains) != 0 || len(empty.CountryCodes) != 0 {
+		t.Fatalf("blank rule fields must be unrestricted: %+v", empty)
+	}
+}
+
 func TestBuildChallengePageEscapesAndLoadsProvider(t *testing.T) {
 	cfg := ParseConfig(map[string]string{
 		"provider": "recaptcha",

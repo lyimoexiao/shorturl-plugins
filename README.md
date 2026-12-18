@@ -6,7 +6,7 @@ ShortURL 插件仓库，提供遵循 ShortURL 插件 ABI 的受控 WASM 插件�
 
 每个插件独立存放在 `plugins/<plugin-id>/` 下，通常包含：
 
-- `manifest.json`：插件 ID、版本、权限、配置与目标字段 Schema、资源限制。
+- `manifest.json`：插件 ID、版本、权限、配置/目标/规则字段 Schema、资源限制。
 - `cmd/` 与 `internal/`：插件入口和业务逻辑。
 - `scripts/build.sh` 与 `scripts/package.sh`：测试、构建 WASM 和生成发布包。
 - `README.md`：该插件的配置、行为、构建与许可证说明。
@@ -20,7 +20,8 @@ ShortURL 插件仓库，提供遵循 ShortURL 插件 ABI 的受控 WASM 插件�
 ## 插件契约
 
 - 插件包为 ZIP，根目录必须包含 `manifest.json` 与 `manifest.json` 指定的 `.wasm` 入口。
-- 插件运行时为 WASM（Extism），按 Manifest 声明的扩展导出 `target_resolve`、`page_render`、`request_guard`、`challenge_verify`、`http_handle`、`browse_list` 与 `test_connection`。
+- 插件运行时为 WASM（Extism），按 Manifest 声明的扩展导出 `target_resolve`、`rule_evaluate`、`page_render`、`request_guard`、`challenge_verify`、`http_handle`、`browse_list` 与 `test_connection`。
+- 插件可作为短链规则引擎的规则使用：声明 `rule.evaluate` 与 `request.read` 权限，并通过 `rule_fields` 声明规则配置 Schema；宿主按 Schema 生成可视化表单并校验，规则输出 `allow`、`deny`、`page` 或 `error`。
 - 同步目标解析只允许返回 `http` / `https` 目标地址；网络、密钥和请求上下文均需在 Manifest 中声明并由管理员启用确认。
 - 插件密码等密钥字段由宿主加密保存，插件源码和发布包不得包含真实密钥。
 
