@@ -1,0 +1,77 @@
+name: 插件问题反馈
+description: 报告官方插件或构建打包流程的缺陷
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确认已搜索现有 Issue，并隐藏 token、密钥、Cookie、私有服务地址和真实短链数据。
+
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: 受影响插件
+      options:
+        - official.openlist
+        - official.custom-pages
+        - official.challenge
+        - official.interstitial
+        - official.public-links
+        - official.multidomain
+        - 构建 / 打包 / CI
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_version
+    attributes:
+      label: 插件版本
+      placeholder: 例如 0.2.0（可在 manifest.json 或后台插件详情中查看）
+    validations:
+      required: true
+
+  - type: input
+    id: host_version
+    attributes:
+      label: ShortURL 宿主版本
+      placeholder: 例如 v0.0.3
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 请清晰描述实际发生了什么，以及你期望的行为。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤与配置
+      description: 请描述插件配置、规则或目标配置（隐藏密钥与 token）以及触发步骤。
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 请先隐藏密钥、token、Cookie 和私有服务地址。
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，确认这不是重复问题
+          required: true
+        - label: 我已移除日志和截图中的敏感信息
+          required: true

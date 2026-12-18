@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: ShortURL 核心问题
+    url: https://github.com/lyimoexiao/shorturl/issues
+    about: 短链核心、管理后台、插件宿主或部署问题请提交到主仓库。
