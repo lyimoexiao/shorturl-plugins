@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Plugin packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: true
+          cache-dependency-path: plugins/*/go.sum
+
+      - name: Build and package all plugins
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for dir in plugins/*; do
+            if [ -f "$dir/manifest.json" ]; then
+              echo "Packaging $dir"
+              bash "$dir/scripts/package.sh"
+            fi
+          done
+          count="$(find dist -maxdepth 1 -name '*.zip' | wc -l | tr -d ' ')"
+          if [ "$count" -lt 1 ]; then
+            echo "No plugin archives were produced" >&2
+            exit 1
+          fi
+          (cd dist && sha256sum ./*.zip > checksums.txt)
+          ls -l dist
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/checksums.txt

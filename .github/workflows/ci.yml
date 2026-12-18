@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugins:
+    name: ${{ matrix.plugin }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin:
+          - challenge
+          - custom-pages
+          - interstitial
+          - multidomain
+          - openlist
+          - public-links
+    defaults:
+      run:
+        working-directory: plugins/${{ matrix.plugin }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: plugins/${{ matrix.plugin }}/go.mod
+          cache: true
+          cache-dependency-path: plugins/${{ matrix.plugin }}/go.sum
+
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Go files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build WASM
+        run: |
+          CGO_ENABLED=0 GOOS=wasip1 GOARCH=wasm \
+            go build -buildmode=c-shared -trimpath -ldflags="-s -w" -o /tmp/plugin.wasm ./cmd/plugin
+
+      - name: Package
+        run: bash scripts/package.sh
