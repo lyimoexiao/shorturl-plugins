@@ -1,0 +1,4 @@
+dist/
+*.zip
+plugins/openlist/plugin.wasm
+.DS_Store
