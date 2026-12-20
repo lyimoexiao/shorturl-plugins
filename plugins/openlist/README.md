@@ -56,4 +56,4 @@ go test ./internal/openlist
 
 ## 许可证
 
-OpenList 插件以 MIT 许可证发布；WASM 包内使用的 `github.com/extism/go-pdk` 采用 BSD-3-Clause，许可证文本见仓库 `licenses/extism-go-pdk-BSD-3-Clause.txt`。
+OpenList 插件以 MIT-NC 许可证发布（仅限非商业用途）；WASM 包内使用的 `github.com/extism/go-pdk` 采用 BSD-3-Clause，许可证文本见仓库 `licenses/extism-go-pdk-BSD-3-Clause.txt`。

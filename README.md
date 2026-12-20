@@ -49,4 +49,4 @@ cd plugins/<plugin-id>
 
 ## 许可证
 
-本项目采用 MIT 许可证，见 [LICENSE](LICENSE)。插件依赖的 Extism Go PDK 采用 BSD-3-Clause，许可证见 [licenses/extism-go-pdk-BSD-3-Clause.txt](licenses/extism-go-pdk-BSD-3-Clause.txt)。
+本项目采用 MIT-NC 许可证（仅限非商业用途），见 [LICENSE](LICENSE)。插件依赖的 Extism Go PDK 采用 BSD-3-Clause，许可证见 [licenses/extism-go-pdk-BSD-3-Clause.txt](licenses/extism-go-pdk-BSD-3-Clause.txt)。
