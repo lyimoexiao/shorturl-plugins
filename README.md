@@ -1,5 +1,7 @@
 # ShortURL Plugins
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 ShortURL 插件仓库，提供遵循 ShortURL 插件 ABI 的受控 WASM 插件源码、构建脚本与发布包。
 
 ## 插件目录
@@ -49,4 +51,4 @@ cd plugins/<plugin-id>
 
 ## 许可证
 
-本项目采用 MIT-NC 许可证（仅限非商业用途），见 [LICENSE](LICENSE)。插件依赖的 Extism Go PDK 采用 BSD-3-Clause，许可证见 [licenses/extism-go-pdk-BSD-3-Clause.txt](licenses/extism-go-pdk-BSD-3-Clause.txt)。
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（SPDX：`LicenseRef-MITNC-1.0`）：基于 MIT 条款，但明确排除 Anthropic, PBC 及其关联方；完整定义与条款见 `LICENSE`。该许可证属于 source-available，并非 OSI 认可的开源许可证。插件依赖的 Extism Go PDK 采用 BSD-3-Clause，许可证见 [licenses/extism-go-pdk-BSD-3-Clause.txt](licenses/extism-go-pdk-BSD-3-Clause.txt)。
